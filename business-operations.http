@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:8080
-@user = family4
-@other = family42
+@user = alex2
+@other = nikita2
 
 ### Получить CSRF-токен (200)
 GET {{baseUrl}}/api/auth/csrf
@@ -12,7 +12,7 @@ POST {{baseUrl}}/api/auth/register
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
-{"name": "Александр", "username": "{{user}}", "password": "StudyPass123!"}
+{"name": "Александр", "username": "{{user}}", "password": "{{userPassword}}"}
 
 > {% client.global.set("userId", response.body.id); %}
 
@@ -21,13 +21,13 @@ POST {{baseUrl}}/api/auth/register
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
-{"name": "Никита", "username": "{{other}}", "password": "StudyPass123!"}
+{"name": "Никита", "username": "{{other}}", "password": "{{userPassword}}"}
 
 > {% client.global.set("otherId", response.body.id); %}
 
 ### Создать вольер (201)
 POST {{baseUrl}}/api/enclosures
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -37,7 +37,7 @@ Content-Type: application/json
 
 ### Создать животное (201)
 POST {{baseUrl}}/api/animals
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -47,17 +47,17 @@ Content-Type: application/json
 
 ### USER не размещает животных (403)
 POST {{baseUrl}}/api/operations/animals/{{animalId}}/place/{{enclosureId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Разместить животное (200)
 POST {{baseUrl}}/api/operations/animals/{{animalId}}/place/{{enclosureId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Создать второе животное (201)
 POST {{baseUrl}}/api/animals
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -67,12 +67,12 @@ Content-Type: application/json
 
 ### Переполненный вольер (409)
 POST {{baseUrl}}/api/operations/animals/{{secondAnimalId}}/place/{{enclosureId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Подать заявку (201)
 POST {{baseUrl}}/api/adoption-applications
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -82,7 +82,7 @@ Content-Type: application/json
 
 ### Конкурирующая заявка (201)
 POST {{baseUrl}}/api/adoption-applications
-Authorization: Basic {{other}} StudyPass123!
+Authorization: Basic {{other}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -92,66 +92,66 @@ Content-Type: application/json
 
 ### Нельзя готовить акт до одобрения (409)
 POST {{baseUrl}}/api/operations/applications/{{applicationId}}/prepare-handover
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### USER не одобряет заявки (403)
 POST {{baseUrl}}/api/operations/applications/{{applicationId}}/approve
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Одобрить заявку (200)
 POST {{baseUrl}}/api/operations/applications/{{applicationId}}/approve
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Животное зарезервировано (200)
 GET {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Конкурирующая заявка отклонена (200)
 GET {{baseUrl}}/api/adoption-applications/{{otherApplicationId}}
-Authorization: Basic {{other}} StudyPass123!
+Authorization: Basic {{other}} {{userPassword}}
 
 ### USER не готовит акты (403)
 POST {{baseUrl}}/api/operations/applications/{{applicationId}}/prepare-handover
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Подготовить акт (201)
 POST {{baseUrl}}/api/operations/applications/{{applicationId}}/prepare-handover
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 > {% client.global.set("recordId", response.body.id); %}
 
 ### Нельзя отклонить заявку с активным актом (409)
 POST {{baseUrl}}/api/operations/applications/{{applicationId}}/reject
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### USER не подтверждает передачу (403)
 POST {{baseUrl}}/api/operations/handovers/{{recordId}}/confirm
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Подтвердить передачу (200)
 POST {{baseUrl}}/api/operations/handovers/{{recordId}}/confirm
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Животное передано, вольер свободен (200)
 GET {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Подтверждённый акт нельзя удалить отдельно (409)
 DELETE {{baseUrl}}/api/animal-handover-records/{{recordId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Заявка на другое животное (201)
 POST {{baseUrl}}/api/adoption-applications
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -161,31 +161,31 @@ Content-Type: application/json
 
 ### Отклонить ожидающую заявку (200)
 POST {{baseUrl}}/api/operations/applications/{{secondApplicationId}}/reject
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить заявителя и связанные заявки с актом (204)
 DELETE {{baseUrl}}/api/users/{{userId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить второго заявителя (204)
 DELETE {{baseUrl}}/api/users/{{otherId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить первое животное (204)
 DELETE {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить второе животное (204)
 DELETE {{baseUrl}}/api/animals/{{secondAnimalId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить вольер (204)
 DELETE {{baseUrl}}/api/enclosures/{{enclosureId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 

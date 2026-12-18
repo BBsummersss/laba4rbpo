@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:8080
-@user = student4
-@other = friend4
+@user = alex
+@other = nikita
 
 ### Без входа (401)
 GET {{baseUrl}}/api/animals
@@ -22,7 +22,7 @@ POST {{baseUrl}}/api/auth/register
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
-{"name": "Александр", "username": "{{user}}", "password": "StudyPass123!"}
+{"name": "Александр", "username": "{{user}}", "password": "{{userPassword}}"}
 
 > {% client.global.set("userId", response.body.id); %}
 
@@ -31,7 +31,7 @@ POST {{baseUrl}}/api/auth/register
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
-{"name": "Александр", "username": "{{user}}", "password": "StudyPass123!"}
+{"name": "Александр", "username": "{{user}}", "password": "{{userPassword}}"}
 
 ### Неверный пароль (401)
 GET {{baseUrl}}/api/auth/me
@@ -39,37 +39,37 @@ Authorization: Basic {{user}} WrongPass1!
 
 ### Проверить вход (200)
 GET {{baseUrl}}/api/auth/me
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Администратор создаёт второго пользователя (201)
 POST {{baseUrl}}/api/users
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
-{"name": "Никита", "username": "{{other}}", "password": "StudyPass123!", "role": "USER"}
+{"name": "Никита", "username": "{{other}}", "password": "{{userPassword}}", "role": "USER"}
 
 > {% client.global.set("otherId", response.body.id); %}
 
 ### Список пользователей (200)
 GET {{baseUrl}}/api/users
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 
 ### Свой профиль (200)
 GET {{baseUrl}}/api/users/{{userId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Изменить своё имя (200)
 PATCH {{baseUrl}}/api/users/{{userId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
-{"name": "Александр Антипов"}
+{"name": "Михаил"}
 
 ### Нельзя назначить себе ADMIN (403)
 PATCH {{baseUrl}}/api/users/{{userId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -77,7 +77,7 @@ Content-Type: application/json
 
 ### Заблокировать пользователя (200)
 PATCH {{baseUrl}}/api/users/{{userId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -85,11 +85,11 @@ Content-Type: application/json
 
 ### Заблокированный пользователь не входит (401)
 GET {{baseUrl}}/api/auth/me
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Разблокировать пользователя (200)
 PATCH {{baseUrl}}/api/users/{{userId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -97,7 +97,7 @@ Content-Type: application/json
 
 ### USER не создаёт вольеры (403)
 POST {{baseUrl}}/api/enclosures
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -105,7 +105,7 @@ Content-Type: application/json
 
 ### Создать вольер (201)
 POST {{baseUrl}}/api/enclosures
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -115,15 +115,15 @@ Content-Type: application/json
 
 ### Все вольеры (200)
 GET {{baseUrl}}/api/enclosures
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Вольер по id (200)
 GET {{baseUrl}}/api/enclosures/{{enclosureId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Изменить вместимость (200)
 PATCH {{baseUrl}}/api/enclosures/{{enclosureId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -131,14 +131,14 @@ Content-Type: application/json
 
 ### Нет CSRF-токена (403)
 POST {{baseUrl}}/api/animals
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 Content-Type: application/json
 
 {"name": "Барсик", "species": "кошка", "age": 2, "enclosureId": {{enclosureId}}}
 
 ### Неверный CSRF-токен (403)
 POST {{baseUrl}}/api/animals
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: wrong-token
 Content-Type: application/json
 
@@ -146,7 +146,7 @@ Content-Type: application/json
 
 ### Создать животное (201)
 POST {{baseUrl}}/api/animals
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -156,7 +156,7 @@ Content-Type: application/json
 
 ### Неподходящий вид для вольера (400)
 POST {{baseUrl}}/api/animals
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -164,15 +164,15 @@ Content-Type: application/json
 
 ### Все животные (200)
 GET {{baseUrl}}/api/animals
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Животное по id (200)
 GET {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Изменить возраст (200)
 PATCH {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -180,7 +180,7 @@ Content-Type: application/json
 
 ### Подать свою заявку (201)
 POST {{baseUrl}}/api/adoption-applications
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -190,7 +190,7 @@ Content-Type: application/json
 
 ### Заявка второго пользователя (201)
 POST {{baseUrl}}/api/adoption-applications
-Authorization: Basic {{other}} StudyPass123!
+Authorization: Basic {{other}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -200,19 +200,19 @@ Content-Type: application/json
 
 ### Список только своих заявок (200)
 GET {{baseUrl}}/api/adoption-applications
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Своя заявка по id (200)
 GET {{baseUrl}}/api/adoption-applications/{{applicationId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Чужая заявка недоступна (403)
 GET {{baseUrl}}/api/adoption-applications/{{applicationId}}
-Authorization: Basic {{other}} StudyPass123!
+Authorization: Basic {{other}} {{userPassword}}
 
 ### Нельзя одобрить свою заявку (403)
 PATCH {{baseUrl}}/api/adoption-applications/{{applicationId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -220,7 +220,7 @@ Content-Type: application/json
 
 ### Акт по ожидающей заявке (409)
 POST {{baseUrl}}/api/animal-handover-records
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -228,7 +228,7 @@ Content-Type: application/json
 
 ### Администратор одобряет заявку (200)
 PATCH {{baseUrl}}/api/adoption-applications/{{applicationId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -236,7 +236,7 @@ Content-Type: application/json
 
 ### Создать акт (201)
 POST {{baseUrl}}/api/animal-handover-records
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -246,19 +246,19 @@ Content-Type: application/json
 
 ### Свои акты (200)
 GET {{baseUrl}}/api/animal-handover-records
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Свой акт по id (200)
 GET {{baseUrl}}/api/animal-handover-records/{{recordId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Чужой акт недоступен (403)
 GET {{baseUrl}}/api/animal-handover-records/{{recordId}}
-Authorization: Basic {{other}} StudyPass123!
+Authorization: Basic {{other}} {{userPassword}}
 
 ### Отменить акт (200)
 PATCH {{baseUrl}}/api/animal-handover-records/{{recordId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 Content-Type: application/json
 
@@ -266,44 +266,44 @@ Content-Type: application/json
 
 ### Удалить акт (204)
 DELETE {{baseUrl}}/api/animal-handover-records/{{recordId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить заявку (204)
 DELETE {{baseUrl}}/api/adoption-applications/{{applicationId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить вторую заявку (204)
 DELETE {{baseUrl}}/api/adoption-applications/{{otherApplicationId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить вольер (204)
 DELETE {{baseUrl}}/api/enclosures/{{enclosureId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Животное осталось без вольера (200)
 GET {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic {{user}} StudyPass123!
+Authorization: Basic {{user}} {{userPassword}}
 
 ### Удалить животное (204)
 DELETE {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалённое животное не найдено (404)
 GET {{baseUrl}}/api/animals/{{animalId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 
 ### Удалить второго пользователя (204)
 DELETE {{baseUrl}}/api/users/{{otherId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 
 ### Удалить первого пользователя (204)
 DELETE {{baseUrl}}/api/users/{{userId}}
-Authorization: Basic admin Admin12345!
+Authorization: Basic admin {{adminPassword}}
 X-CSRF-TOKEN: {{csrf}}
 

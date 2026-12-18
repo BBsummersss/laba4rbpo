@@ -19,9 +19,9 @@ public class User {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(length = 100)
     private String password;
-    @Column(columnDefinition = "varchar(10) default 'USER'")
+    @Column(length = 10)
     private String role;
-    @Column(columnDefinition = "boolean default true")
+    @Column
     private Boolean enabled;
 
     public Long getId() { return id; }
